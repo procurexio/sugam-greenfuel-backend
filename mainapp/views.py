@@ -94,22 +94,17 @@ class UserInfoView(APIView):
             users = User.objects.filter(designation_id=designation_id)
             paginator = Pagination()
             paginated_queryset = paginator.paginate_queryset(users, request)
-            if not paginated_queryset:
-                return Response(
-                    {"error": "No users found for the specified designation."},
-                    status=status.HTTP_404_NOT_FOUND
-                )
+            if paginated_queryset is None:
+                paginated_queryset = []
             serializer = UserInfoSerializer(paginated_queryset, many=True)
             return paginator.get_paginated_response(serializer.data)
         if not self_only:
             users = User.objects.all().filter(is_deleted=False).order_by('-date_joined')
             paginator = Pagination()
             paginated_queryset = paginator.paginate_queryset(users, request)
-            if not paginated_queryset:
-                return Response(
-                    {"error": "No users found."},
-                    status=status.HTTP_404_NOT_FOUND
-                )
+            if paginated_queryset is None:
+                paginated_queryset = []
+
             serializer = UserInfoSerializer(paginated_queryset, many=True)
             return paginator.get_paginated_response(serializer.data)
         serializer = UserInfoSerializer(user)
@@ -404,11 +399,8 @@ class ApprovalRequestFormAPIView(APIView):
             approval_requests = ApprovalRequestForm.objects.filter(Q(user=request.user) | Q(notify_to=request.user)).order_by('-date')
         paginator = Pagination()
         paginated_queryset = paginator.paginate_queryset(approval_requests, request)
-        if not paginated_queryset:
-            return Response(
-                {"error": "No approval requests found."},
-                status=status.HTTP_404_NOT_FOUND
-            )
+        if paginated_queryset is None:
+            paginated_queryset = []
         serializer = ApprovalRequestFormSerializer(paginated_queryset, many=True)
         return paginator.get_paginated_response(serializer.data)
 
@@ -732,11 +724,8 @@ class PendingApprovalsAPIView(APIView):
             
             paginator = Pagination()
             paginated_queryset = paginator.paginate_queryset(pending_forms, request)
-            if not paginated_queryset:
-                return Response(
-                    {"error": "No pending approval forms found."},
-                    status=status.HTTP_404_NOT_FOUND
-                )
+            if paginated_queryset is None:
+                paginated_queryset = []
 
             serializer = ApprovalRequestFormSerializer(paginated_queryset, many=True)
 
@@ -887,11 +876,8 @@ class UserBudgetAllocationAPIView(APIView):
             budget_allocations = BudgetAllocation.objects.all()
             paginator = Pagination()
             paginated_queryset = paginator.paginate_queryset(budget_allocations, request)
-            if not paginated_queryset:
-                return Response(
-                    {"error": "No budget allocations found."},
-                    status=status.HTTP_404_NOT_FOUND
-                )
+            if paginated_queryset is None:
+                paginated_queryset = []
             serializer = BudgetAllocationSerializer(paginated_queryset, many=True)
             return paginator.get_paginated_response(serializer.data)
 
@@ -905,11 +891,8 @@ class UserBudgetAllocationAPIView(APIView):
         budget_allocations = BudgetAllocation.objects.filter(department=department, category=category)
         paginator = Pagination()
         paginated_queryset = paginator.paginate_queryset(budget_allocations, request)
-        if not paginated_queryset:
-            return Response(
-                {"error": "No budget allocations found for the specified department and category."},
-                status=status.HTTP_404_NOT_FOUND
-            )
+        if paginated_queryset is None:
+            paginated_queryset = []
         serializer = BudgetAllocationSerializer(paginated_queryset, many=True)
         return paginator.get_paginated_response(serializer.data)
 
@@ -963,17 +946,9 @@ class UserBudgetAllocationHistoryAPIView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
         budget_allocations = BudgetAllocationHistory.objects.filter(budget_allocation__department=department, budget_allocation__category=category)
-        if not budget_allocations.exists():
-            return Response(
-                {"error": "No budget allocation history found for the specified department and category."},
-                status=status.HTTP_404_NOT_FOUND
-            )
         paginator = Pagination()
         paginated_queryset = paginator.paginate_queryset(budget_allocations, request)
-        if not paginated_queryset:
-            return Response(
-                {"error": "No budget allocation history found."},
-                status=status.HTTP_404_NOT_FOUND
-            )
+        if paginated_queryset is None:
+            paginated_queryset = []
         serializer = BudgetAllocationHistorySerializer(paginated_queryset, many=True)
         return paginator.get_paginated_response(serializer.data)
